@@ -5,6 +5,7 @@ Complete installation guide for getting whisper.cpp + wtype voice-to-text workin
 ## Prerequisites
 
 You'll need the following installed:
+
 - `git`
 - `make`, `gcc`, `g++` (build tools for whisper.cpp)
 - `alsa-utils` (for audio recording)
@@ -42,6 +43,7 @@ bash ./models/download-ggml-model.sh base.en
 ```
 
 **Model options:**
+
 - `tiny.en` - Fastest, least accurate (~75MB)
 - `base.en` - Good balance (~150MB) - **Recommended**
 - `small.en` - Better accuracy, slower (~500MB)
@@ -58,14 +60,22 @@ aplay /tmp/test.wav
 ```
 
 If this doesn't work, you may need to:
+
 - Check your default microphone: `arecord -l`
 - Specify device: `arecord -D hw:0,0 ...` (adjust numbers based on `arecord -l` output)
 
 ## Step 4: Configure Hyprland Keybindings
 
 The scripts are already installed at:
+
 - `~/.config/hypr/scripts/voice-to-text-holdtotalk.sh` - Hold CAPS to record
 - `~/.config/hypr/scripts/voice-to-text.sh` - Fixed 5-second recording
+
+Add to your ~/.config/hypr/input.conf:
+
+```conf
+kb_options = caps:none
+```
 
 Add to your `~/.config/hypr/hyprland.conf`:
 
@@ -78,6 +88,7 @@ bindr = , Caps_Lock, exec, ~/.config/hypr/scripts/voice-to-text-holdtotalk.sh st
 ```
 
 **Note:** This disables CAPS lock's normal function. If you occasionally need CAPS lock:
+
 ```conf
 # Add this binding to use Shift+CAPS for actual CAPS lock
 bind = SHIFT, Caps_Lock, exec, hyprctl keyword input:kb_capslock_mode toggle
@@ -98,7 +109,8 @@ hyprctl reload
 
 ## Step 5: Test the Setup
 
-### For Hold-to-Talk (CAPS Lock):
+### For Hold-to-Talk (CAPS Lock)
+
 1. Open a text editor or terminal
 2. **Press and HOLD** the CAPS lock key
 3. Speak clearly while holding the key
@@ -106,7 +118,8 @@ hyprctl reload
 5. Wait for transcription (1-3 seconds)
 6. Text should appear in your focused window
 
-### For Fixed Duration (Super+Shift+V):
+### For Fixed Duration (Super+Shift+V)
+
 1. Open a text editor or terminal
 2. Press `Super+Shift+V`
 3. Speak clearly for up to 5 seconds
@@ -115,14 +128,16 @@ hyprctl reload
 
 ## How It Works
 
-### Hold-to-Talk Mode:
+### Hold-to-Talk Mode
+
 1. Press CAPS → `arecord` starts recording in background
 2. Release CAPS → Recording stops
 3. `ffmpeg` fixes WAV file header (arecord doesn't finalize properly when interrupted)
 4. `whisper.cpp` transcribes the audio
 5. `wtype` types the transcription into active window
 
-### Fixed Duration Mode:
+### Fixed Duration Mode
+
 1. Press hotkey → `arecord` records for 5 seconds
 2. `whisper.cpp` transcribes the audio
 3. `wtype` types the transcription into active window
@@ -130,29 +145,36 @@ hyprctl reload
 ## Troubleshooting
 
 ### "whisper.cpp not found"
+
 Check that whisper.cpp is built and the path is correct:
+
 ```bash
 ls ~/Projects/whisper.cpp/build/bin/whisper-cli
 ```
 
 If the binary is in a different location, edit both scripts and update:
+
 ```bash
 WHISPER_PATH="$HOME/Projects/whisper.cpp/build/bin/whisper-cli"
 ```
 
 ### "Model not found"
+
 Check that the model was downloaded:
+
 ```bash
 ls ~/Projects/whisper.cpp/models/ggml-base.en.bin
 ```
 
 Download it if missing:
+
 ```bash
 cd ~/Projects/whisper.cpp
 bash ./models/download-ggml-model.sh base.en
 ```
 
 ### No audio recorded
+
 ```bash
 # List audio devices
 arecord -l
@@ -164,17 +186,21 @@ arecord -D hw:1,0 -f S16_LE -r 16000 -d 5 /tmp/test.wav
 If you need to use a specific device, edit the scripts and change the `arecord` line to include `-D hw:X,Y`.
 
 ### Transcription is empty or incorrect
+
 - Speak louder and more clearly
 - Ensure there's minimal background noise
 - Try a larger model (small.en or medium.en) for better accuracy
 - Check audio levels: `alsamixer`
 
 ### Text types with wrong characters (keyboard layout issues)
+
 This should be fixed with `wtype`, but if you still have issues:
+
 - Verify wtype is installed: `which wtype`
 - The scripts use `wtype $(cat "$TEMP_TEXT")` which handles keyboard layouts properly
 
 ### Transcription takes too long
+
 - Use a smaller model (tiny.en) for faster transcription
 - Ensure GPU acceleration is enabled if you have an NVIDIA GPU
 - Check that whisper.cpp was built with CUDA: `make GGML_CUDA=1`
@@ -184,6 +210,7 @@ This should be fixed with `wtype`, but if you still have issues:
 ### Change Recording Duration (Fixed Duration Mode)
 
 Edit `~/.config/hypr/scripts/voice-to-text.sh`:
+
 ```bash
 RECORD_DURATION=10  # Change from 5 to 10 seconds
 ```
@@ -191,12 +218,14 @@ RECORD_DURATION=10  # Change from 5 to 10 seconds
 ### Use Different Model
 
 Download another model:
+
 ```bash
 cd ~/Projects/whisper.cpp
 bash ./models/download-ggml-model.sh small.en
 ```
 
 Update both scripts:
+
 ```bash
 MODEL_PATH="$HOME/Projects/whisper.cpp/models/ggml-small.en.bin"
 ```
@@ -204,6 +233,7 @@ MODEL_PATH="$HOME/Projects/whisper.cpp/models/ggml-small.en.bin"
 ### Add Different Hotkeys
 
 You can set up multiple bindings:
+
 ```conf
 # Quick 3-second note
 bind = SUPER, V, exec, ~/.config/hypr/scripts/voice-to-text-quick.sh
@@ -217,6 +247,7 @@ Just copy the fixed-duration script and adjust `RECORD_DURATION`.
 ### Keep Transcription File for Debugging
 
 Edit either script and comment out the cleanup line:
+
 ```bash
 # Cleanup
 rm -f "$TEMP_AUDIO"
